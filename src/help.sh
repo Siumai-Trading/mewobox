@@ -5,7 +5,7 @@ show_help() {
         ;;
     *)
         [[ $1 ]] && warn "未知选项 '$1'"
-        msg "mewobox $is_sh_ver"
+        msg "Mewobox $is_sh_ver"
         msg "Usage: $is_core [options]... [args]... "
         msg
         help_info=(
@@ -78,7 +78,7 @@ show_help() {
 
 about() {
     msg
-    msg "mewobox $is_sh_ver"
+    msg "Mewobox $is_sh_ver"
     msg "$is_core_name site: $(msg_ul https://sing-box.sagernet.org/)"
     msg "$is_core_name core: $(msg_ul https://github.com/${is_core_repo})"
     msg

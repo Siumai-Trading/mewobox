@@ -1,4 +1,4 @@
-# mewobox
+# Mewobox
 
 用于 Linux 服务器的 sing-box 安装和管理脚本。
 
@@ -27,22 +27,22 @@
 
 # 安装和更新
 
-在服务器的 root 账号下配置对此私有仓库的 GitHub SSH 读取权限，例如使用仅能读取此仓库的部署密钥。确认 GitHub 的 SSH 主机指纹后，运行：
+在已安装 Git 的 Linux VPS 上以 root 运行。
 
 ```sh
-git clone --depth 1 --branch main git@github.com:Siumai-Trading/mewobox.git
-cd mewobox
-bash install.sh
+git clone --depth 1 --branch main https://github.com/Siumai-Trading/mewobox.git && cd mewobox && bash install.sh
 ```
 
-日常管理使用 `sing-box` 或 `sb`。运行 `sing-box update sh` 从私有仓库的 `main` 更新管理脚本，现有配置会保留。指定版本时，如维护者已创建 `mewobox-vX.Y.Z` 标签，可以使用 `sing-box update sh vX.Y.Z`。重装会卸载并重建安装，运行 `sing-box reinstall` 前请备份需要的配置。
+仓库处于私有状态时，HTTPS 克隆需要 GitHub 读取权限。
+
+日常管理使用 `sing-box` 或 `sb`。运行 `sing-box update sh` 通过 GitHub SSH 从 `main` 更新管理脚本，现有配置会保留。指定版本时，如维护者已创建 `mewobox-vX.Y.Z` 标签，可以使用 `sing-box update sh vX.Y.Z`。重装会卸载并重建安装，运行 `sing-box reinstall` 前请备份需要的配置。
 
 # 帮助
 
 使用：`sing-box help`
 
 ```
-mewobox v1.20.1
+Mewobox v1.20.1
 Usage: sing-box [options]... [args]...
 
 基本:

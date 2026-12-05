@@ -25,12 +25,12 @@ clone_private_script() {
         GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o BatchMode=yes -o StrictHostKeyChecking=yes}" \
         git clone --quiet --depth 1 --single-branch --branch "$ref" \
             git@github.com:Siumai-Trading/mewobox.git "$destination"; then
-        err "无法读取私有 mewobox 仓库的 $ref。请检查 Git、GitHub SSH 读取权限和主机密钥。"
+        err "无法读取私有 Mewobox 仓库的 $ref。请检查 Git、GitHub SSH 读取权限和主机密钥。"
         return 1
     fi
     if [[ ! -s $destination/install.sh || ! -s $destination/sing-box.sh ||
           ! -s $destination/src/private-source.sh ]]; then
-        err "私有仓库中的 $ref 缺少 mewobox 安装文件。"
+        err "私有仓库中的 $ref 缺少 Mewobox 安装文件。"
         return 1
     fi
 }
@@ -52,23 +52,23 @@ update_private_script() (
 
     clone_private_script "$stage/source" "$1" || return 1
     if ! copy_script_tree "$stage/source" "$stage/replacement"; then
-        err "无法准备 mewobox 更新文件。"
+        err "无法准备 Mewobox 更新文件。"
         return 1
     fi
     IFS= read -r revision <"$stage/replacement/.mewobox-revision"
     [[ ! -f $is_sh_dir/.mewobox-revision ]] ||
         IFS= read -r previous <"$is_sh_dir/.mewobox-revision"
     if [[ -n $revision && $revision == "$previous" ]]; then
-        msg "当前已使用所选 mewobox 版本。"
+        msg "当前已使用所选 Mewobox 版本。"
         return 0
     fi
 
     if ! mv -- "$is_sh_dir" "$stage/previous" ||
        ! mv -T -- "$stage/replacement" "$is_sh_dir"; then
-        err "无法替换 mewobox 脚本目录。"
+        err "无法替换 Mewobox 脚本目录。"
         return 1
     fi
-    msg "mewobox 脚本已更新至 ${revision:0:12}。"
+    msg "Mewobox 脚本已更新至 ${revision:0:12}。"
 )
 
 reinstall_private_script() (

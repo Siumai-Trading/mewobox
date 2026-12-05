@@ -300,13 +300,13 @@ main() {
     script_source=$(dirname -- "${BASH_SOURCE[0]}")
     [[ $# -gt 0 ]] && pass_args "$@"
     [[ -f $script_source/src/private-source.sh ]] ||
-        err "请通过 Git 克隆私有 mewobox 仓库，再运行其中的 install.sh。"
+        err "请通过 Git 克隆Mewobox 仓库，再运行其中的 install.sh。"
     . "$script_source/src/private-source.sh"
 
     # show welcome msg
     clear
     echo
-    echo "........... mewobox .........."
+    echo "Mewobox"
     echo
 
     # start installing...
@@ -377,7 +377,7 @@ main() {
     }
 
     if ! copy_script_tree "$script_source" "$is_sh_dir"; then
-        msg err "无法复制 mewobox 脚本。"
+        msg err "无法复制 Mewobox 脚本。"
         exit_and_del_tmpdir
     fi
 
