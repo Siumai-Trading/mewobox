@@ -1,12 +1,10 @@
-# 介绍
+# mewobox
 
-最好用的 sing-box 一键安装脚本 & 管理脚本
+用于 Linux 服务器的 sing-box 安装和管理脚本。
 
 # 特点
 
 - 快速安装
-- 无敌好用
-- 零学习成本
 - 自动化 TLS
 - 简化所有流程
 - 兼容 sing-box 命令
@@ -27,30 +25,24 @@
 - 一键更改 (端口/UUID/密码/域名/路径/加密方式/SNI/等...)
 - 还有更多...
 
-# 设计理念
+# 安装和更新
 
-设计理念为：**高效率，超快速，极易用**
+在服务器的 root 账号下配置对此私有仓库的 GitHub SSH 读取权限，例如使用仅能读取此仓库的部署密钥。确认 GitHub 的 SSH 主机指纹后，运行：
 
-脚本基于作者的自身使用需求，以 **多配置同时运行** 为核心设计
+```sh
+git clone --depth 1 --branch main git@github.com:Siumai-Trading/mewobox.git
+cd mewobox
+bash install.sh
+```
 
-并且专门优化了，添加、更改、查看、删除、这四项常用功能
-
-你只需要一条命令即可完成 添加、更改、查看、删除、等操作
-
-例如，添加一个配置仅需不到 1 秒！瞬间完成添加！其他操作亦是如此！
-
-脚本的参数非常高效率并且超级易用，请掌握参数的使用
-
-# 文档
-
-安装及使用：https://233boy.com/sing-box/sing-box-script/
+日常管理使用 `sing-box` 或 `sb`。运行 `sing-box update sh` 从私有仓库的 `main` 更新管理脚本，现有配置会保留。指定版本时，如维护者已创建 `mewobox-vX.Y.Z` 标签，可以使用 `sing-box update sh vX.Y.Z`。重装会卸载并重建安装，运行 `sing-box reinstall` 前请备份需要的配置。
 
 # 帮助
 
 使用：`sing-box help`
 
 ```
-sing-box script v1.0 by 233boy
+mewobox v1.20.1
 Usage: sing-box [options]... [args]...
 
 基本:
@@ -110,6 +102,8 @@ Usage: sing-box [options]... [args]...
    h, help                                         显示此帮助界面
 
 谨慎使用 del, ddel, 此选项会直接删除配置; 无需确认
-反馈问题) https://github.com/233boy/sing-box/issues
-文档(doc) https://233boy.com/sing-box/sing-box-script/
 ```
+
+## 源码与许可证
+
+本项目基于 [233boy/sing-box](https://github.com/233boy/sing-box)。此修改版于 2026-12-05 调整了交互输出、分享链接、本地二维码和私有仓库安装及更新流程，并依照 [GPL-3.0](LICENSE) 授权。

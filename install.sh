@@ -1,8 +1,5 @@
 #!/bin/bash
 
-author=233boy
-# github=https://github.com/233boy/sing-box
-
 # bash fonts colors
 red='\e[31m'
 yellow='\e[33m'
@@ -70,17 +67,14 @@ is_conf_dir=$is_core_dir/conf
 is_log_dir=/var/log/$is_core
 is_sh_bin=/usr/local/bin/$is_core
 is_sh_dir=$is_core_dir/sh
-is_sh_repo=$author/$is_core
-is_pkg="wget tar bash"
+is_pkg="wget tar bash git qrencode"
 # Alpine: gcompat provides glibc compatibility for prebuilt binaries
 [[ $cmd =~ apk ]] && is_pkg="$is_pkg gcompat jq"
 is_config_json=$is_core_dir/config.json
 tmp_var_lists=(
     tmpcore
-    tmpsh
     tmpjq
     is_core_ok
-    is_sh_ok
     is_jq_ok
     is_pkg_ok
 )
@@ -101,10 +95,9 @@ load() {
     . $is_sh_dir/src/$1
 }
 
-# wget add --no-check-certificate
 _wget() {
     [[ $proxy ]] && export https_proxy=$proxy
-    wget --no-check-certificate $*
+    wget "$@"
 }
 
 # print a mesage
@@ -128,7 +121,7 @@ msg() {
 show_help() {
     echo -e "Usage: $0 [-f xxx | -l | -p xxx | -v xxx | -h]"
     echo -e "  -f, --core-file <path>          自定义 $is_core_name 文件路径, e.g., -f /root/$is_core-linux-amd64.tar.gz"
-    echo -e "  -l, --local-install             本地获取安装脚本, 使用当前目录"
+    echo -e "  -l, --local-install             从当前目录安装（默认使用安装脚本所在目录）"
     echo -e "  -p, --proxy <addr>              使用代理下载, e.g., -p http://127.0.0.1:2333"
     echo -e "  -v, --core-version <ver>        自定义 $is_core_name 版本, e.g., -v v1.8.13"
     echo -e "  -h, --help                      显示此帮助界面\n"
@@ -176,12 +169,6 @@ download() {
         tmpfile=$tmpcore
         is_ok=$is_core_ok
         ;;
-    sh)
-        link=https://github.com/${is_sh_repo}/releases/latest/download/code.tar.gz
-        name="$is_core_name 脚本"
-        tmpfile=$tmpsh
-        is_ok=$is_sh_ok
-        ;;
     jq)
         link=https://github.com/jqlang/jq/releases/download/jq-1.7.1/jq-linux-$is_arch
         name="jq"
@@ -223,10 +210,6 @@ check_status() {
             msg err "下载 ${is_core_name} 失败"
             is_fail=1
         }
-        [[ ! -f $is_sh_ok ]] && {
-            msg err "下载 ${is_core_name} 脚本失败"
-            is_fail=1
-        }
         [[ ! -f $is_jq_ok ]] && {
             msg err "下载 jq 失败"
             is_fail=1
@@ -235,7 +218,6 @@ check_status() {
         [[ ! $is_fail ]] && {
             is_wget=1
             [[ ! $is_core_file ]] && download core &
-            [[ ! $local_install ]] && download sh &
             [[ $jq_not_found ]] && download jq &
             get_ip
             wait
@@ -263,10 +245,7 @@ pass_args() {
             shift 2
             ;;
         -l | --local-install)
-            [[ ! -f ${PWD}/src/core.sh || ! -f ${PWD}/$is_core.sh ]] && {
-                err "当前目录 (${PWD}) 非完整的脚本目录."
-            }
-            local_install=1
+            script_source=$PWD
             shift 1
             ;;
         -p | --proxy)
@@ -303,7 +282,6 @@ exit_and_del_tmpdir() {
     [[ ! $1 ]] && {
         msg err "哦豁.."
         msg err "安装过程出现错误..."
-        echo -e "反馈问题) https://github.com/${is_sh_repo}/issues"
         echo
         exit 1
     }
@@ -319,12 +297,16 @@ main() {
     }
 
     # check parameters
-    [[ $# -gt 0 ]] && pass_args $@
+    script_source=$(dirname -- "${BASH_SOURCE[0]}")
+    [[ $# -gt 0 ]] && pass_args "$@"
+    [[ -f $script_source/src/private-source.sh ]] ||
+        err "请通过 Git 克隆私有 mewobox 仓库，再运行其中的 install.sh。"
+    . "$script_source/src/private-source.sh"
 
     # show welcome msg
     clear
     echo
-    echo "........... $is_core_name script by $author .........."
+    echo "........... mewobox .........."
     echo
 
     # start installing...
@@ -338,12 +320,6 @@ main() {
         cp -f $is_core_file $is_core_ok
         msg warn "${yellow}${is_core_name} 文件使用 > $is_core_file${none}"
     }
-    # local dir install sh script
-    [[ $local_install ]] && {
-        >$is_sh_ok
-        msg warn "${yellow}本地获取安装脚本 > $PWD ${none}"
-    }
-
     if [[ $is_systemd ]]; then
         timedatectl set-ntp true &>/dev/null
         [[ $? != 0 ]] && {
@@ -370,7 +346,6 @@ main() {
     # if wget installed. download core, sh, jq, get ip
     [[ $is_wget ]] && {
         [[ ! $is_core_file ]] && download core &
-        [[ ! $local_install ]] && download sh &
         [[ $jq_not_found ]] && download jq &
         get_ip
     }
@@ -401,14 +376,9 @@ main() {
         exit_and_del_tmpdir
     }
 
-    # create sh dir...
-    mkdir -p $is_sh_dir
-
-    # copy sh file or unzip sh zip file.
-    if [[ $local_install ]]; then
-        cp -rf $PWD/* $is_sh_dir
-    else
-        tar zxf $is_sh_ok -C $is_sh_dir
+    if ! copy_script_tree "$script_source" "$is_sh_dir"; then
+        msg err "无法复制 mewobox 脚本。"
+        exit_and_del_tmpdir
     fi
 
     # create core bin dir
@@ -458,4 +428,4 @@ main() {
 }
 
 # start.
-main $@
+main "$@"
