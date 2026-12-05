@@ -1,4 +1,4 @@
-# Mewobox
+# mewobox
 
 用于 Linux 服务器的 sing-box 安装和管理脚本。
 
